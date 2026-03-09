@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Voice Assistant with Effects</title>
+  <style>
+    /* Background gradient animation */
+    @keyframes gradientBG {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: linear-gradient(-45deg, #121212, #1d1b2a, #2c2349, #121212);
+      background-size: 400% 400%;
+      animation: gradientBG 20s ease infinite;
+      color: white;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    input {
+      width: 320px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 2px solid #444;
+      background: #222;
+      color: #eee;
+      font-size: 16px;
+      transition: box-shadow 0.3s ease, transform 0.2s ease;
+    }
+    input:focus {
+      outline: none;
+      box-shadow: 0 0 15px rgba(0, 123, 255, 0.8);
+      transform: scale(1.05);
+      border-color: #007bff;
+    }
+
+    button {
+      padding: 12px 24px;
+      border-radius: 10px;
+      border: none;
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+      font-size: 16px;
+      transition: transform 0.2s ease, box-shadow 0.3s ease;
+      margin-left: 12px;
+    }
+    button:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 123, 255, 0.6);
+    }
+    button:active {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0, 123, 255, 0.5);
+    }
+
+    .response {
+      margin-top: 40px;
+      font-size: 22px;
+      color: #ccf;
+      max-width: 80%;
+      opacity: 0;
+      /* Typewriter / fade-in effect */
+      animation: fadeInResponse 0.5s forwards;
+      white-space: pre-wrap;
+    }
+
+    @keyframes fadeInResponse {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Particle background effect */
+    .particles {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: -1;
+    }
+    .particles span {
+      position: absolute;
+      display: block;
+      background: rgba(255,255,255,0.3);
+      border-radius: 50%;
+      animation: floatUp 8s linear infinite;
+    }
+    @keyframes floatUp {
+      0% {
+        transform: translateY(100vh) scale(0.4);
+        opacity: 0;
+      }
+      50% {
+        opacity: 0.6;
+      }
+      100% {
+        transform: translateY(-10vh) scale(1.2);
+        opacity: 0;
+      }
+    }
+
+    h1 {
+      font-size: 3rem;
+      text-shadow: 0 0 10px rgba(255,255,255,0.8), 0 0 30px rgba(0,123,255,0.6);
+      margin-bottom: 30px;
+      animation: glow 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes glow {
+      from {
+        text-shadow: 0 0 10px rgba(255,255,255,0.6), 0 0 20px rgba(0,123,255,0.4);
+      }
+      to {
+        text-shadow: 0 0 30px rgba(255,255,255,1), 0 0 60px rgba(0,123,255,0.8);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="particles" id="particles"></div>
+
+  <h1>💬 Voice Assistant Web</h1>
+
+  <div>
+    <input id="command" type="text" placeholder="Type your command here..." />
+    <button onclick="sendCommand()">Send</button>
+  </div>
+  
+  <div class="response" id="response"></div>
+
+  <script>
+    // Create particles dynamically
+    const particlesContainer = document.getElementById('particles');
+    const numParticles = 60;
+    for (let i = 0; i < numParticles; i++) {
+      const span = document.createElement('span');
+      const size = 2 + Math.random() * 4;
+      span.style.width = size + 'px';
+      span.style.height = size + 'px';
+      span.style.left = Math.random() * 100 + '%';
+      span.style.animationDuration =  (5 + Math.random() * 5) + 's';
+      span.style.animationDelay = Math.random() * 5 + 's';
+      particlesContainer.appendChild(span);
+    }
+
+    function sendCommand() {
+      const inputEl = document.getElementById("command");
+      const command = inputEl.value;
+      if (!command.trim()) {
+        return;
+      }
+
+      fetch("/command", {
+        method: "POST",
+        body: new URLSearchParams({ command }),
+        headers: { "Content-Type": "application/x-www-form-urlencoded" }
+      })
+      .then(res => res.json())
+      .then(data => {
+        const respEl = document.getElementById("response");
+        // remove any existing animation class to re-trigger
+        respEl.style.animation = 'none';
+        // Force reflow
+        void respEl.offsetWidth;
+        respEl.innerText = "Assistant: " + data.response;
+        respEl.style.animation = ''; // which picks up fadeInResponse
+      });
+
+      inputEl.value = "";  // clear input
+    }
+  </script>
+</body>
+</html>
